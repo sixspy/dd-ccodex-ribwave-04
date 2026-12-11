@@ -1,0 +1,12 @@
+services:
+  ribwave:
+    build: .
+    ports:
+      - "15214:15211"
+    environment:
+      RIBWAVE_DB: /data/ribwave.sqlite
+      PYTHONPATH: /app/backend
+    volumes:
+      - ribwave_data:/data
+volumes:
+  ribwave_data:

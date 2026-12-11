@@ -1,0 +1,200 @@
+{
+  "staff": [
+    {"badge": "rib01", "pin": "rib01", "display_name": "江岸主值", "desk": "主值"},
+    {"badge": "rib02", "pin": "rib02", "display_name": "港湾备值", "desk": "备值"},
+    {"badge": "rib03", "pin": "rib03", "display_name": "夜班监听", "desk": "夜班"}
+  ],
+  "programs": [
+    {
+      "pi_hex": "C201",
+      "call_name": "江岸交通",
+      "country_ecc": "E2",
+      "coverage": "区域",
+      "site_code": "HILL",
+      "licensed_erp_w": 5000,
+      "af_method": "A"
+    },
+    {
+      "pi_hex": "C3A4",
+      "call_name": "港湾音乐",
+      "country_ecc": "E2",
+      "coverage": "本地",
+      "site_code": "DOCK",
+      "licensed_erp_w": 1500,
+      "af_method": "A"
+    },
+    {
+      "pi_hex": "B812",
+      "call_name": "县台综合",
+      "country_ecc": "E3",
+      "coverage": "本地",
+      "site_code": "MILL",
+      "licensed_erp_w": 800,
+      "af_method": "A"
+    }
+  ],
+  "power": [
+    {
+      "site_code": "HILL",
+      "site_name": "江岸山",
+      "needle_w": 4200,
+      "licensed_w": 5000,
+      "reflected_w": 40,
+      "vswr_x100": 112,
+      "sampled_at": "2026-12-09T07:50:00+00:00"
+    },
+    {
+      "site_code": "DOCK",
+      "site_name": "港湾墩",
+      "needle_w": 2100,
+      "licensed_w": 1500,
+      "reflected_w": 180,
+      "vswr_x100": 145,
+      "sampled_at": "2026-12-09T07:51:00+00:00"
+    },
+    {
+      "site_code": "MILL",
+      "site_name": "县台岗",
+      "needle_w": 600,
+      "licensed_w": 800,
+      "reflected_w": 30,
+      "vswr_x100": 240,
+      "sampled_at": "2026-12-09T07:52:00+00:00"
+    }
+  ],
+  "reels": [
+    {
+      "reel_no": "JW-0801",
+      "minute": 0,
+      "pi_hex": "C201",
+      "version": "A",
+      "tp": 1,
+      "pty": 10,
+      "ta": 0,
+      "ms": 1,
+      "di": 0,
+      "address": 0,
+      "chars": "JI",
+      "af": [227, 5],
+      "note": "节目名首段，交替频率先报条数"
+    },
+    {
+      "reel_no": "JW-0802",
+      "minute": 2,
+      "pi_hex": "C201",
+      "version": "A",
+      "tp": 1,
+      "pty": 10,
+      "ms": 1,
+      "address": 1,
+      "chars": "AN",
+      "af": [38, 71],
+      "note": "节目名第二段，两条调频点"
+    },
+    {
+      "reel_no": "JW-0803",
+      "minute": 4,
+      "pi_hex": "C201",
+      "version": "A",
+      "tp": 1,
+      "pty": 10,
+      "ms": 1,
+      "address": 2,
+      "chars": "GA",
+      "af": [205, 205],
+      "note": "节目名第三段，后面用填充补齐"
+    },
+    {
+      "reel_no": "JW-0804",
+      "minute": 6,
+      "pi_hex": "C201",
+      "version": "A",
+      "tp": 1,
+      "pty": 10,
+      "ms": 1,
+      "address": 3,
+      "chars": "N ",
+      "af": [205, 205],
+      "note": "节目名末段"
+    },
+    {
+      "kind": "clock",
+      "reel_no": "JW-0810",
+      "minute": 8,
+      "pi_hex": "C201",
+      "tp": 1,
+      "pty": 10,
+      "year": 2026,
+      "month": 12,
+      "day": 9,
+      "hour": 8,
+      "minute_of_clock": 12,
+      "offset_sign": 1,
+      "half_hours": 16,
+      "note": "对时组，东八区"
+    },
+    {
+      "kind": "text",
+      "reel_no": "JW-0812",
+      "minute": 10,
+      "pi_hex": "C201",
+      "version": "A",
+      "tp": 1,
+      "pty": 10,
+      "ab": 0,
+      "address": 0,
+      "chars": "JIAN",
+      "note": "电台文本首段"
+    },
+    {
+      "reel_no": "JW-0701",
+      "minute": 12,
+      "pi_hex": "B812",
+      "version": "B",
+      "tp": 0,
+      "pty": 9,
+      "ms": 1,
+      "address": 0,
+      "chars": "XM",
+      "note": "县台 B 组，第三块回声节目识别"
+    },
+    {
+      "reel_no": "JW-0901",
+      "minute": 14,
+      "pi_hex": "C3A4",
+      "version": "A",
+      "tp": 0,
+      "pty": 11,
+      "ms": 1,
+      "address": 0,
+      "chars": "HA",
+      "af": [205, 205],
+      "note": "港湾墩针位已经高过执照"
+    },
+    {
+      "reel_no": "JW-0902",
+      "minute": 16,
+      "pi_hex": "D00D",
+      "version": "A",
+      "tp": 0,
+      "pty": 0,
+      "address": 0,
+      "chars": "NO",
+      "af": [224, 205],
+      "note": "目录里没有这个节目识别"
+    },
+    {
+      "reel_no": "JW-0903",
+      "minute": 18,
+      "pi_hex": "C201",
+      "version": "A",
+      "tp": 1,
+      "pty": 10,
+      "address": 0,
+      "chars": "ZZ",
+      "af": [205, 205],
+      "corrupt": true,
+      "note": "末块校验被翻过"
+    }
+  ]
+}
