@@ -107,6 +107,11 @@ class AirSlot:
     ps_assembled: str = ""
     af_plan: list[float] = field(default_factory=list)
     rt_assembled: str = ""
+    af_declared: int | None = None
+    af_received: int = 0
+    af_state: str = ""
+    af_lamp: str = "off"
+    af_label: str = ""
 
     @classmethod
     def from_mapping(cls, row: dict) -> AirSlot:
@@ -134,6 +139,11 @@ class AirSlot:
             ps_assembled=str(row.get("ps_assembled", "")),
             af_plan=list(row.get("af_plan") or []),
             rt_assembled=str(row.get("rt_assembled", "")),
+            af_declared=None if row.get("af_declared") is None else int(row["af_declared"]),
+            af_received=int(row.get("af_received") or 0),
+            af_state=str(row.get("af_state") or ""),
+            af_lamp=str(row.get("af_lamp") or "off"),
+            af_label=str(row.get("af_label") or ""),
         )
 
     def as_dict(self) -> dict:
@@ -161,6 +171,11 @@ class AirSlot:
             "ps_assembled": self.ps_assembled,
             "af_plan": list(self.af_plan),
             "rt_assembled": self.rt_assembled,
+            "af_declared": self.af_declared,
+            "af_received": self.af_received,
+            "af_state": self.af_state,
+            "af_lamp": self.af_lamp,
+            "af_label": self.af_label,
         }
 
 

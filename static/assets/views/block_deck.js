@@ -18,6 +18,10 @@ window.BlockDeck = {
       if (!rows.length) return "这组没有交替频率";
       return rows.map((item) => item.label).join("  ");
     },
+    afLamp() {
+      const lamp = (this.preview && this.preview.af_lamp) || "off";
+      return { lamp, text: ((this.preview && this.preview.af_state) || {}).label || "" };
+    },
   },
   methods: {
     bitHint(block) {
@@ -58,6 +62,14 @@ window.BlockDeck = {
           <span v-if="preview.radiotext && preview.radiotext.text"> · 文本 {{ preview.radiotext.text }}</span>
         </div>
         <div class="sub">{{ afText }}</div>
+        <div class="cover-lamp" :class="'lamp-' + afLamp.lamp" v-if="preview.af_carries">
+          <span class="lamp-dot"></span>
+          <span class="lamp-text">{{ afLamp.text || '完整覆盖灯无表' }}</span>
+        </div>
+        <div class="cover-lamp lamp-off" v-else-if="preview.parsed">
+          <span class="lamp-dot"></span>
+          <span class="lamp-text">本组不带交替频率表，覆盖灯不亮</span>
+        </div>
         <ul class="reasons" v-if="preview.reasons && preview.reasons.length">
           <li v-for="(reason, index) in preview.reasons" :key="index">{{ reason.text }}</li>
         </ul>

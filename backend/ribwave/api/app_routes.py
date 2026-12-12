@@ -76,6 +76,11 @@ def build_router(settings: Settings):
         del staff
         return boards.power_needles()
 
+    @router.get("/api/studio/coverage")
+    def studio_coverage(staff: dict = Depends(require_staff)) -> list:
+        del staff
+        return boards.coverage_lamps()
+
     return router
 
 

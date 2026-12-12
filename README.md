@@ -36,3 +36,7 @@ uvicorn ribwave.app:app --host 127.0.0.1 --port 15211
 - `GET /api/studio/on-air`
 - `GET /api/studio/scrap`
 - `GET /api/studio/power`
+- `GET /api/studio/coverage` 交替频率覆盖灯
+
+交替频率截断按乙路径处理：残缺分组单独进废组匣留证，完整覆盖灯对它
+维持熄灭；同批频表完备的分组合照常入正式播出册。

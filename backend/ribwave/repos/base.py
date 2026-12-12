@@ -95,11 +95,33 @@ CREATE TABLE IF NOT EXISTS tx_power (
     sampled_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS af_coverage (
+    pi_hex TEXT PRIMARY KEY,
+    declared INTEGER,
+    received INTEGER NOT NULL,
+    open INTEGER NOT NULL,
+    truncated INTEGER NOT NULL,
+    overflow INTEGER NOT NULL,
+    state TEXT NOT NULL,
+    lamp TEXT NOT NULL,
+    label TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS ix_reels_time ON incoming_reels(received_at);
 CREATE INDEX IF NOT EXISTS ix_air_pi ON on_air_slots(pi_hex, aired_at);
 CREATE INDEX IF NOT EXISTS ix_session_exp ON session_tokens(expires_at);
 CREATE INDEX IF NOT EXISTS ix_power_site ON tx_power(site_code, sampled_at);
 """
+
+# 老库补列：播出槽里记下本组交替频率表的快照，看板不必回放重算。
+SLOT_COLUMNS = (
+    ("af_declared", "INTEGER"),
+    ("af_received", "INTEGER NOT NULL DEFAULT 0"),
+    ("af_state", "TEXT NOT NULL DEFAULT ''"),
+    ("af_lamp", "TEXT NOT NULL DEFAULT 'off'"),
+    ("af_label", "TEXT NOT NULL DEFAULT ''"),
+)
 
 
 def row_dict(row: sqlite3.Row | None) -> dict | None:
@@ -115,11 +137,25 @@ class DeskConnection:
 
     def __enter__(self) -> DeskConnection:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self._con = sqlite3.connect(self.path)
+        self._con = sqlite3.connect(self.path, timeout=30.0)
         self._con.row_factory = sqlite3.Row
         self._con.execute("PRAGMA foreign_keys = ON")
+        self._con.execute("PRAGMA busy_timeout = 30000")
         self._con.executescript(SCHEMA)
+        self._con.execute("PRAGMA journal_mode = WAL")
+        self._con.execute("PRAGMA synchronous = NORMAL")
+        self._migrate()
         return self
+
+    def _migrate(self) -> None:
+        existing = {
+            str(row["name"])
+            for row in self._con.execute("PRAGMA table_info(on_air_slots)").fetchall()  # type: ignore[union-attr]
+        }
+        for name, decl in SLOT_COLUMNS:
+            if name in existing:
+                continue
+            self._con.execute(f"ALTER TABLE on_air_slots ADD COLUMN {name} {decl}")  # type: ignore[union-attr]
 
     def __exit__(self, exc_type, exc, tb) -> bool:
         if self._con is None:
@@ -142,6 +178,17 @@ class DeskConnection:
 
     def execute(self, sql: str, params: tuple = ()) -> sqlite3.Cursor:
         return self.raw.execute(sql, params)
+
+    def begin_write(self) -> None:
+        """显式拿库级写锁（BEGIN IMMEDIATE）。
+
+        并发推送两路残缺频率表时，先到的先读历史、后到的必须等它提交，
+        避免两边都按同一份旧表判「续传中」而双双落成正式行。
+        """
+        if self._con is None:
+            raise RuntimeError("连接还没打开")
+        if not self._con.in_transaction:
+            self._con.execute("BEGIN IMMEDIATE")
 
     def one(self, sql: str, params: tuple = ()) -> dict | None:
         return row_dict(self.execute(sql, params).fetchone())

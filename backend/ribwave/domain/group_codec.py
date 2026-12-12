@@ -15,7 +15,7 @@ UECP 外壳对不上、又正好是分组长度时，再退回四块解析。
 
 from __future__ import annotations
 
-from ribwave.domain.af_codes import describe
+from ribwave.domain.af_codes import describe, frame_af, rejects
 from ribwave.domain.charset import text_from_word, word_from_text
 from ribwave.domain.clock_group import clock_words, read_clock
 from ribwave.domain.crc16 import RdsCheckword
@@ -169,6 +169,7 @@ class GroupCodec:
             reasons.append(Reason("AB_CLASH", "B 组第三块不是节目识别回声"))
 
         af: list[dict] = []
+        af_view = None
         ps_address: int | None = None
         ps_pair = ""
         ta = music = di = None
@@ -188,6 +189,14 @@ class GroupCodec:
                 for item in af:
                     if not item["legal"]:
                         reasons.append(Reason("AF_RANGE", f"交替频率码 {item['code']} 不在调频带规则内"))
+                af_view = frame_af([left, right])
+                for event in af_view["events"]:
+                    if event.get("kind") == "illegal" and not any(
+                        item["code"] == event.get("code") and not item["legal"] for item in af
+                    ):
+                        reasons.append(Reason("AF_RANGE", str(event["label"])))
+                for item in rejects(af_view["events"]):
+                    reasons.append(Reason("AF_TRUNC", str(item["label"])))
 
         radio = read_radiotext(group)
         if radio is not None and not radio["clean"]:
@@ -199,6 +208,7 @@ class GroupCodec:
         return {
             "reasons": _dedup(reasons),
             "af": af,
+            "af_state": af_view,
             "ps_address": ps_address,
             "ps_pair": ps_pair,
             "ta": ta,

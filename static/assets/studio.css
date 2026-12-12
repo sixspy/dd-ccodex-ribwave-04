@@ -250,7 +250,7 @@ textarea { min-height: 96px; resize: vertical; }
 }
 .stack-rail {
   display: grid;
-  grid-template-rows: 0.9fr 1.1fr 0.9fr;
+  grid-template-rows: 0.7fr 0.7fr 1.1fr 0.9fr;
   min-height: 0;
   overflow: hidden;
 }
@@ -263,3 +263,52 @@ textarea { min-height: 96px; resize: vertical; }
 .stack-rail .rail-block:first-child { border-top: 0; }
 .stack-rail .rail-scroll { flex: 1; min-height: 0; }
 .strip { display: none !important; }
+
+/* 交替频率覆盖灯：绿=齐全、黄=续传待定、红=残缺、灰=无表 */
+.cover-lamp, .lamp-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 14px 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #241f1b;
+  font-size: 12px;
+}
+.lamp-card {
+  margin: 0 12px 8px;
+  justify-content: space-between;
+}
+.lamp-card header { display: flex; justify-content: space-between; gap: 8px; width: 100%; }
+.lamp-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #6f655b;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35) inset;
+  flex: none;
+}
+.lamp-green .lamp-dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.lamp-amber .lamp-dot { background: #e0b862; box-shadow: 0 0 8px #e0b862; }
+.lamp-red .lamp-dot { background: var(--coral); box-shadow: 0 0 8px var(--coral); }
+.lamp-green { border-color: rgba(143, 191, 154, 0.5); }
+.lamp-amber { border-color: rgba(224, 184, 98, 0.5); }
+.lamp-red { border-color: rgba(224, 122, 98, 0.55); }
+.lamp-chip {
+  font-size: 11px;
+  border-radius: 999px;
+  padding: 1px 8px;
+  background: #4a4038;
+}
+.lamp-green .lamp-chip { color: var(--ok); }
+.lamp-amber .lamp-chip { color: #e0b862; }
+.lamp-red .lamp-chip { color: var(--coral); }
+.lamp-text { color: var(--muted); }
+.lamp-edge-green { box-shadow: inset 3px 0 0 var(--ok); }
+.lamp-edge-amber { box-shadow: inset 3px 0 0 #e0b862; }
+.lamp-edge-red { box-shadow: inset 3px 0 0 var(--coral); }
+.lamp-note { font-size: 11px; }
+.lamp-text-green { color: var(--ok); }
+.lamp-text-amber { color: #e0b862; }
+.lamp-text-red { color: var(--coral); }

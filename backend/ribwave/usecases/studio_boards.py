@@ -11,6 +11,7 @@ from ribwave.domain.af_codes import AfPlan
 from ribwave.domain.models import AirSlot
 from ribwave.domain.ps_buffer import PsBuffer
 from ribwave.domain.radiotext import RtBuffer
+from ribwave.repos.af_repo import AfRepo
 from ribwave.repos.air_repo import AirRepo
 from ribwave.repos.base import DeskConnection
 from ribwave.repos.pi_repo import PiRepo
@@ -27,6 +28,7 @@ class StudioBoards:
         self.scrap = ScrapRepo()
         self.power = PowerRepo()
         self.programs = PiRepo()
+        self.af = AfRepo()
 
     def reel_timeline(self) -> list[dict]:
         with DeskConnection(self.settings.db_path) as con:
@@ -36,6 +38,7 @@ class StudioBoards:
         with DeskConnection(self.settings.db_path) as con:
             slots = self.air.list_recent(con)
             catalog = {row["pi_hex"]: row for row in self.programs.list_all(con)}
+            lamps = {row["pi_hex"]: row for row in self.af.list_all(con)}
         ps_map, af_map, rt_map = _assemble(slots)
         view: list[dict] = []
         for slot in slots:
@@ -48,8 +51,32 @@ class StudioBoards:
             slot.af_plan = plan.mhz() if plan else []
             radio = rt_map.get((slot.pi_hex, slot.version))
             slot.rt_assembled = radio.text() if radio else ""
-            view.append(slot.as_dict())
+            row = slot.as_dict()
+            if plan is not None:
+                row["af_summary"] = plan.as_dict()
+            lamp = lamps.get(slot.pi_hex)
+            if lamp is not None:
+                # 覆盖灯是节目级的终局判断：正式播出册的每一行都要跟它同时
+                # 站队，不能留一行旧快照假绿。入册当时的灯另存 provenance。
+                row["af_slot_lamp"] = row.get("af_lamp") or "off"
+                row["af_slot_label"] = row.get("af_label") or ""
+                row["af_lamp"] = str(lamp.get("lamp") or "off")
+                row["af_label"] = str(lamp.get("label") or "")
+            view.append(row)
         return view
+
+    def coverage_lamps(self) -> list[dict]:
+        with DeskConnection(self.settings.db_path) as con:
+            lamps = [dict(row) for row in self.af.list_all(con)]
+            catalog = {row["pi_hex"]: row for row in self.programs.list_all(con)}
+        for row in lamps:
+            program = catalog.get(str(row.get("pi_hex") or ""), {})
+            row["call_name"] = str(program.get("call_name", ""))
+            row["site_code"] = str(program.get("site_code", ""))
+            row["coverage"] = str(program.get("coverage", ""))
+            row["complete"] = str(row.get("state") or "") == "complete" and str(row.get("lamp") or "") == "green"
+            row["lamp_on"] = str(row.get("lamp") or "off") == "green"
+        return lamps
 
     def scrap_pile(self) -> list[dict]:
         with DeskConnection(self.settings.db_path) as con:

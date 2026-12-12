@@ -4,6 +4,8 @@ from __future__ import annotations
 
 
 class DeskFault(Exception):
+    """值机台可读的退单错误，路由层折成 HTTP 状态。"""
+
     def __init__(self, status: int, text: str) -> None:
         super().__init__(text)
         self.status = status
